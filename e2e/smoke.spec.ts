@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const ROUTES = ["/", "/solver", "/calculators", "/calculators/investment-pw", "/cashflow", "/compare", "/compare?tab=incremental", "/compare?tab=budget", "/compare?tab=bc", "/compare?tab=explorer",
-  "/factors", "/factors?tab=tables", "/factors?tab=interp", "/factors?tab=map", "/tax", "/tax?tab=aftertax", "/tax?tab=inflation", "/tax?tab=replacement", "/tax?tab=defender",
+  "/factors", "/factors?tab=tables", "/factors?tab=interp", "/factors?tab=map", "/tax", "/tax?tab=aftertax", "/tax?tab=inflation", "/tax?tab=combined", "/tax?tab=replacement", "/tax?tab=defender",
   "/risk", "/risk?tab=breakeven", "/risk?tab=montecarlo", "/risk?tab=scenarios", "/risk?tab=tree", "/academy", "/academy/irr", "/academy/compare/irr-vs-marr",
   "/practice", "/cases", "/cases/cnc-machine", "/projects", "/export"];
 
@@ -83,4 +83,13 @@ test("practice diagnoses a forgotten salvage", async ({ page }) => {
   await page.getByLabel(/Your answer/).fill(String((-P + A * pa).toFixed(2)));
   await page.getByRole("button", { name: "Check" }).click();
   await expect(page.getByRole("status")).toContainText("left out the salvage");
+});
+
+test("combined model agrees in actual and real dollars and reacts to inputs", async ({ page }) => {
+  await page.goto("/tax?tab=combined");
+  await expect(page.getByText("Agrees ✓").first()).toBeVisible();
+  await page.getByLabel("Share of first cost borrowed").fill("0");
+  await expect(page.getByText(/Financing effect −?\$0\.00/)).toBeVisible();
+  await page.getByLabel("Incremental tax rate").fill("150");
+  await expect(page.getByRole("alert").first()).toBeVisible();
 });

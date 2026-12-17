@@ -16,7 +16,7 @@ Everything runs in the browser. Nothing you type is sent anywhere, and no accoun
 | Cash Flow Studio | `/cashflow` | Multiple transactions per period by category, generators (uniform, arithmetic, geometric), templates, bulk paste, CSV import, editable diagram, PW/AW/FW/IRR/MIRR/payback, charts, Excel export with formulas |
 | Alternative Comparison | `/compare` | Mutually exclusive (AW, PW-LCM, coterminated study period), incremental IRR, incremental explorer (Fisher intersection), independent projects, capital rationing with exclusive groups, incremental B/C |
 | Formula & Factor Lab | `/factors` | Formula finder (given/find → factor), generated factor tables (CSV/Excel), interpolation with exact-vs-approximate error, P–F–A–G relationship map |
-| Tax, Depreciation & Inflation | `/tax` | SL, DB, DDB, SYD, MACRS comparison; ATCF with disposal gain/loss and working capital; actual vs real dollars; economic service life; defender vs challenger |
+| Tax, Depreciation & Inflation | `/tax` | SL, DB, DDB, SYD, MACRS comparison; ATCF with disposal gain/loss and working capital; **combined after-tax + inflation + loan model** (escalating revenue and O&M, depreciation fixed in actual dollars, deductible loan interest, real vs actual check, financing and inflation effects); actual vs real dollars; economic service life; defender vs challenger |
 | Risk & Decision Lab | `/risk` | Tornado, spider plot, two-way heatmap, break-even, Monte Carlo (seeded, histogram + CDF, P(PW < 0)), scenarios, decision trees |
 | Academy | `/academy` | 19 concept pages (definition → analogy → formula → example → simulator → practice), 12 “commonly confused” comparisons, 50-term dictionary |
 | Practice Center | `/practice` | 11 randomized problem generators (beginner → advanced), hints, timed mode, concept MCQs, progress and mistake history. Wrong answers are matched against common mistakes |
@@ -49,7 +49,7 @@ Explanation modes (top bar): **Quick**, **Learning**, **Professional** (assumpti
 - Interpolated factor-table values are labelled as approximate and shown beside the exact value and the error.
 - MACRS tables are verified against a first-principles derivation (DB with half-year convention and switch to SL).
 
-Tests: **104 unit tests** (Vitest) and **76 browser tests** (Playwright, desktop and mobile).
+Tests: **114 unit tests** (Vitest) and **80 browser tests** (Playwright, desktop and mobile).
 
 ```bash
 npm install
