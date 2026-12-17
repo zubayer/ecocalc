@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoCalc Studio | Engineering Economics</title>
+<meta name="description" content="A free engineering economics calculator. Type an interest rate and a series of cash flows, and it draws the cash flow diagram and finds present worth, annual worth, future worth, internal rate of return and payback, with a step-by-step table of the P/F factor for every period.">
+<style>
+:root{color-scheme:light dark;--band:light-dark(#0b1f4b,#070f26);--bg:light-dark(#ffffff,#0d1530);--panel:light-dark(#f3f5fa,#13204a);--ink:light-dark(#0b1f4b,#e9eefc);--soft:light-dark(#4a5a80,#a9b6d8);--line:light-dark(#d5dbea,#2a3a6c);--acc:#e0115f;--in:light-dark(#0e7a4f,#41d39a);--out:light-dark(#c0303a,#ff7a83)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:22px;margin-bottom:10px}
+header{background:var(--band);color:#fff;padding:28px 16px 22px}
+header p{color:#c9d3f0;margin:8px 0 0;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+main .wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;padding-top:24px;padding-bottom:40px}
+@media(max-width:820px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border-radius:14px;padding:18px}
+label{display:block;font-weight:700;margin:12px 0 4px}
+label small{font-weight:400;color:var(--soft)}
+input,textarea{width:100%;font:16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:150px;resize:vertical;line-height:1.5}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:500 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.err{color:var(--out);font-weight:500;min-height:1.5em;margin:8px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border-radius:14px;padding:14px 16px}
+.kpi span{display:block;color:var(--soft);font-size:14px}
+.kpi b{font:700 26px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.kpi.lead{background:var(--acc);color:#fff}.kpi.lead span{color:#ffe0ec}.kpi.lead b{font-size:34px}
+.verdict{font-size:17px;margin:0 0 18px}
+svg{display:block;width:100%;height:260px;background:var(--panel);border-radius:14px}
+svg text{fill:var(--ink);font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.note{color:var(--soft);font-size:14px;margin:8px 0 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:14px;color:var(--soft);font-weight:500}
+td.pos{color:var(--in)}td.neg{color:var(--out)}
+section{margin-top:26px}
+code{overflow-wrap:anywhere;font-size:15px}
+pre,.scroll{overflow-x:auto}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px;padding:18px 0 28px}
+footer a{color:inherit}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+header{padding:18px 0}h1{font-size:clamp(25px,4vw,36px)}.kpi b,.kpi.lead b{font-size:clamp(18px,2.4vw,28px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.kpi.lead{background:var(--band)}.kpi.lead span{color:#c9d3f0}.studio{margin:20px auto}.studio nav{display:flex;flex-wrap:wrap;gap:8px}.studio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.studio select{width:100%;font:inherit;padding:10px;border-radius:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}.studio output{display:block;white-space:pre-wrap;margin:16px 0;font-variant-numeric:tabular-nums}</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header><div class="wrap">
+<h1>EcoCalc Studio</h1>
+<p>Engineering economics workspace · Calculate, understand, compare and decide.</p>
+</div></header>
+<main><div class="wrap">
+<form id="f" class="panel" novalidate>
+<h2>Inputs</h2>
+<label for="rate">Interest rate per period <small>(%)</small></label>
+<input id="rate" inputmode="decimal" value="8">
+<label for="flows">Cash flows, period 0 first <small>(one per line or comma separated; costs negative)</small></label>
+<textarea id="flows">-50000
+12000
+12000
+12000
+12000
+12000
+18000</textarea>
+<p class="note">Sample: a $50,000 machine that saves $12,000 a year for 6 years, plus $6,000 salvage at the end. Made up for the example.</p>
+<div class="row">
+<button type="button" data-p="machine">Machine purchase</button>
+<button type="button" data-p="gradient">Rising savings</button>
+<button type="button" data-p="lease">Lease vs buy gap</button>
+</div>
+<p id="err" class="err" role="alert"></p>
+</form>
+<div>
+<div class="kpis" id="kpis"></div>
+<p class="verdict" id="verdict"></p>
+<h2>Cash flow diagram</h2>
+<svg id="dia" role="img" aria-label="Cash flow diagram"></svg>
+<p class="note">Arrows up are money received. Arrows down are money paid. Arrow length is to scale.</p>
+<section>
+<h2>Step by step</h2>
+<p class="note" style="margin-bottom:10px">Each present value is the cash flow times (P/F, i, n) = 1 / (1 + i)<sup>n</sup>.</p>
+<div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Period n</th><th>Cash flow</th><th>(P/F, i, n)</th><th>Present value</th><th>Running total</th></tr></thead><tbody></tbody></table></div>
+<div class="row"><button type="button" class="main" id="copy">Copy the working</button></div>
+<p class="note" id="copied" aria-live="polite"></p>
+</section>
+<section>
+<h2>How the other numbers come from present worth</h2>
+<p><b>Annual worth</b> spreads present worth evenly over the n periods: AW = PW × (A/P, i, n), where (A/P, i, n) = i(1 + i)<sup>n</sup> / ((1 + i)<sup>n</sup> − 1).</p>
+<p><b>Future worth</b> moves present worth to the last period: FW = PW × (1 + i)<sup>n</sup>.</p>
+<p><b>Internal rate of return</b> is the rate that makes present worth zero. The page finds it by halving the search interval until present worth is within a cent of zero. A series that changes sign more than once can have more than one such rate, so the page says when that may happen.</p>
+<p><b>Payback</b> is the first period when the running sum of undiscounted cash flows turns non-negative. It ignores the time value of money, so it is a screen, not a decision rule.</p>
+</section>
+</div>
+</div></main>
+<div class="wrap studio"><section class="panel"><h2>Engineering calculator laboratory</h2><nav id="tools"></nav><div id="toolfields" class="studio-grid"></div><output id="toolresult" aria-live="polite"></output><div class="scroll" id="tooltable"></div></section></div><footer><div class="wrap">
+<p>The sample numbers are made up for the example. Everything is calculated in your browser: nothing you type is sent or stored. For learning use; check important figures yourself. Source on <a href="https://github.com/zubayer/ecocalc">GitHub</a>.</p>
+</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+const presets={
+machine:{r:8,f:"-50000\n12000\n12000\n12000\n12000\n12000\n18000"},
+gradient:{r:10,f:"-40000\n5000\n7000\n9000\n11000\n13000\n15000\n17000"},
+lease:{r:6,f:"-30000\n6500\n6500\n6500\n6500\n6500"}
+};
+const money=v=>(v<0?"−$":"$")+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pw=(cf,i)=>cf.reduce((s,c,n)=>s+c/Math.pow(1+i,n),0);
+function irr(cf){
+  let lo=-0.99,hi=10,flo=pw(cf,lo),fhi=pw(cf,hi);
+  if(!isFinite(flo)||flo*fhi>0)return null;
+  for(let k=0;k<200;k++){const m=(lo+hi)/2,fm=pw(cf,m);if(Math.abs(fm)<0.005)return m;if(flo*fm<0){hi=m}else{lo=m;flo=fm}}
+  return (lo+hi)/2;
+}
+function parse(){
+  const r=parseFloat($("rate").value);
+  const parts=$("flows").value.split(/[\n,;]+/).map(s=>s.trim().replace(/[$\s]/g,"")).filter(s=>s!=="");
+  const cf=parts.map(Number);
+  if(!isFinite(r)||r<=-100)return{e:"Type an interest rate, such as 8."};
+  if(!cf.length)return{e:"Type at least one cash flow."};
+  const bad=parts.find((s,k)=>!isFinite(cf[k]));
+  if(bad!==undefined)return{e:"This value is not a number: "+bad};
+  if(cf.length>121)return{e:"Use 120 periods or fewer."};
+  return{r:r/100,cf};
+}
+let last=null;
+function draw(){
+  const svg=$("dia");if(!last){svg.innerHTML="";return}
+  const {cf}=last,W=svg.clientWidth||600,H=260,pad=34,mid=H/2;
+  const max=Math.max(...cf.map(Math.abs),1),n=cf.length,step=(W-2*pad)/Math.max(n-1,1);
+  const sc=(mid-34)/max;let s=`<line x1="${pad-10}" y1="${mid}" x2="${W-pad+10}" y2="${mid}" stroke="currentColor" stroke-width="2" style="color:var(--soft)"/>`;
+  const every=Math.ceil(n/Math.max(1,Math.floor((W-2*pad)/34)));
+  cf.forEach((c,k)=>{
+    const x=n===1?W/2:pad+k*step,len=Math.abs(c)*sc,col=c>=0?"var(--in)":"var(--out)";
+    if(c!==0){const y=c>0?mid-len:mid+len,d=c>0?1:-1;
+      s+=`<line x1="${x}" y1="${mid}" x2="${x}" y2="${y}" style="stroke:${col}" stroke-width="3"/><path d="M${x-6} ${y+8*d} L${x} ${y} L${x+6} ${y+8*d}" fill="none" style="stroke:${col}" stroke-width="3"/>`;}
+    if(k%every===0||k===n-1)s+=`<text x="${x}" y="${c>=0?mid+18:mid-8}" text-anchor="middle">${k}</text>`;
+  });
+  svg.innerHTML=s;
+}
+const ro=new ResizeObserver(draw);ro.observe($("dia"));
+function run(){
+  const p=parse();$("err").textContent=p.e||"";
+  if(p.e)return;
+  const {r,cf}=p,n=cf.length-1,P=pw(cf,r);
+  const AP=n===0?1:(r===0?1/n:r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1));
+  const A=n===0?P:P*AP,F=P*Math.pow(1+r,n),i=irr(cf);
+  let cum=0,pay=null;cf.forEach((c,k)=>{cum+=c;if(pay===null&&cum>=0&&k>0)pay=k});
+  const signs=cf.filter(c=>c!==0).reduce((a,c,k,arr)=>a+(k&&Math.sign(c)!==Math.sign(arr[k-1])?1:0),0);
+  last={r,cf,P};
+  $("kpis").innerHTML=[
+    ["lead","Present worth",money(P)],
+    ["","Annual worth ("+n+" periods)",n?money(A):"n/a"],
+    ["","Future worth at period "+n,money(F)],
+    ["","Internal rate of return",i===null?"none found":(i*100).toFixed(2)+"%"],
+    ["","Simple payback",pay===null?"not reached":"period "+pay]
+  ].map(([c,a,b])=>`<div class="kpi ${c}"><span>${a}</span><b>${b}</b></div>`).join("");
+  $("verdict").textContent=(P>=0?"At "+(r*100).toFixed(2)+"% the series is worth "+money(P)+" today, so it earns more than the rate.":"At "+(r*100).toFixed(2)+"% the series is worth "+money(P)+" today, so it earns less than the rate.")+(signs>1?" The cash flows change sign "+signs+" times, so more than one rate of return may exist.":"");
+  let run=0;
+  $("tbl").tBodies[0].innerHTML=cf.map((c,k)=>{const f=1/Math.pow(1+r,k),v=c*f;run+=v;
+    return `<tr><td>${k}</td><td class="${c<0?"neg":"pos"}">${money(c)}</td><td>${f.toFixed(5)}</td><td class="${v<0?"neg":"pos"}">${money(v)}</td><td>${money(run)}</td></tr>`}).join("");
+  draw();
+}
+$("f").addEventListener("input",run);
+$("f").addEventListener("submit",e=>e.preventDefault());
+document.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>{const p=presets[b.dataset.p];$("rate").value=p.r;$("flows").value=p.f;run()}));
+$("copy").addEventListener("click",()=>{
+  if(!last)return;const {r,cf,P}=last;
+  const lines=["i = "+(r*100).toFixed(2)+"% per period","n | cash flow | (P/F,i,n) | present value"].concat(cf.map((c,k)=>{const f=1/Math.pow(1+r,k);return k+" | "+money(c)+" | "+f.toFixed(5)+" | "+money(c*f)}),["PW = "+money(P)]);
+  navigator.clipboard.writeText(lines.join("\n")).then(()=>{$("copied").textContent="Copied."}).catch(()=>{$("copied").textContent="Copy was blocked here. Select the table and copy it instead."});
+});
+run();
+}
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),pf=(i,n)=>Math.exp(-n*Math.log1p(i)),pa=(i,n)=>i===0?n:-Math.expm1(-n*Math.log1p(i))/i,fmt=x=>Number.isFinite(x)?x.toLocaleString("en-US",{maximumFractionDigits:6}):"Unavailable",money=x=>Number.isFinite(x)?x.toLocaleString("en-US",{style:"currency",currency:"USD"}):"Unavailable";
+const specs={Factors:[["rate","Interest (%)",8],["n","Periods",6],["amount","Given amount",1000]],Machine:[["rate","MARR (%)",8],["n","Years",6],["cost","Initial cost",50000],["annual","Annual net savings",12000],["salvage","Salvage",6000]],Inflation:[["rate","Market rate (%)",12],["inflation","Inflation (%)",4],["n","Years",5],["amount","Future constant-dollar amount",10000]],Replacement:[["rate","MARR (%)",15],["n","Maximum life",10],["cost","Purchase cost",40000],["decline","Market value decline (%)",20],["annual","First-year operating cost",5000],["gradient","Annual cost increase",1000]],Depreciation:[["cost","Asset cost",50000],["salvage","Salvage",5000],["n","Useful life",5]],"Break-even":[["cost","Fixed cost",50000],["price","Unit selling price",50],["variable","Unit variable cost",30]]};
+let mode="Factors";function render(){ $("toolfields").innerHTML=specs[mode].map(([k,l,v])=>'<div><label for="lab-'+k+'">'+l+'</label><input type="number" step="any" id="lab-'+k+'" value="'+v+'"></div>').join("");$("toolfields").querySelectorAll("input").forEach(e=>e.oninput=run);run()}
+function run(){let out=$("toolresult"),tbl=$("tooltable");tbl.innerHTML="";try{let v=Object.fromEntries(specs[mode].map(([k])=>{let e=$("lab-"+k),x=Number(e.value);if(!e.value||!Number.isFinite(x))throw Error("Enter valid numbers.");return[k,x]})),i=v.rate/100,n=v.n;if(v.rate!==undefined&&i<=-1)throw Error("Rate must exceed −100%.");if(n!==undefined&&(!Number.isInteger(n)||n<1||n>120))throw Error("Use 1–120 whole periods.");const table=(head,rows)=>tbl.innerHTML="<table><thead><tr>"+head.map(x=>"<th>"+x+"</th>").join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr>"+r.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("")+"</tbody></table>";
+if(mode==="Factors"){let p=pf(i,n),a=pa(i,n),g=Array.from({length:n},(_,t)=>t*pf(i,t+1)).reduce((x,y)=>x+y,0);out.textContent="Factor method: equivalent amount = given amount × selected factor. Gradient begins at zero in period 1.";table(["Factor","Value","Equivalent"],Object.entries({"P/F":p,"F/P":1/p,"P/A":a,"A/P":1/a,"F/A":a/p,"A/F":p/a,"P/G":g,"A/G":g/a}).map(([k,x])=>[k,fmt(x),money(x*v.amount)]))}
+if(mode==="Machine"){let p=-v.cost+v.annual*pa(i,n)+v.salvage*pf(i,n);out.textContent="PW = −P + A(P/A,i,n) + S(P/F,i,n)\nPW = "+money(p)+"\nAW = "+money(p/pa(i,n))+"\n"+(p>0?"Positive present worth":p<0?"Negative present worth":"Economically indifferent");table(["MARR (%)","Present worth"],Array.from({length:11},(_,t)=>{let r=t*.03;return[fmt(r*100),money(-v.cost+v.annual*pa(r,n)+v.salvage*pf(r,n))]}))}
+if(mode==="Inflation"){let f=v.inflation/100;if(f<=-1)throw Error("Inflation must exceed −100%.");let r=(1+i)/(1+f)-1;out.textContent="Real MARR = (1 + market rate)/(1 + inflation) − 1 = "+fmt(r*100)+"%\nReal-dollar PW = "+money(v.amount*pf(r,n))+"\nActual-dollar PW = "+money(v.amount*Math.pow(1+f,n)*pf(i,n))}
+if(mode==="Replacement"){let d=v.decline/100;if(d<0||d>1||v.cost<0)throw Error("Use nonnegative cost and decline from 0–100%.");let rows=Array.from({length:n},(_,t)=>{let k=t+1,s=v.cost*Math.pow(1-d,k),p=v.cost-s*pf(i,k);for(let j=1;j<=k;j++)p+=(v.annual+(j-1)*v.gradient)*pf(i,j);return[k,s,p/pa(i,k)]}),best=rows.reduce((a,b)=>a[2]<=b[2]?a:b);out.textContent="EUAC = [P + PW(operating costs) − S(P/F,i,n)](A/P,i,n)\nEconomic service life = "+best[0]+" years\nMinimum EUAC = "+money(best[2])+"\nAssumes repeatable replacement cycles.";table(["Life","Market value","EUAC"],rows.map(r=>[r[0],money(r[1]),money(r[2])]))}
+if(mode==="Depreciation"){if(v.cost<0||v.salvage<0||v.salvage>v.cost)throw Error("Require 0 ≤ salvage ≤ cost.");let d=(v.cost-v.salvage)/n;out.textContent="Straight-line depreciation = (cost − salvage)/life = "+money(d);table(["Year","Depreciation","Book value"],Array.from({length:n},(_,t)=>[t+1,money(d),money(v.cost-(t+1)*d)]))}
+if(mode==="Break-even"){if(v.price<=v.variable||v.cost<0)throw Error("Require positive contribution margin and nonnegative fixed cost.");let q=v.cost/(v.price-v.variable);out.textContent="Break-even quantity = fixed cost / (price − variable cost)\nExact quantity = "+fmt(q)+"\nMinimum whole units = "+Math.ceil(q)}
+}catch(e){out.textContent=e.message}}
+Object.keys(specs).forEach(k=>{let b=document.createElement("button");b.type="button";b.textContent=k;b.onclick=()=>{mode=k;render()};$("tools").append(b)});render()
+})();
+</script></body>
+</html>
