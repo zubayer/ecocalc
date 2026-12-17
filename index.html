@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Present worth calculator</title>
+<title>EcoCalc Studio | Engineering Economics</title>
 <meta name="description" content="A free engineering economics calculator. Type an interest rate and a series of cash flows, and it draws the cash flow diagram and finds present worth, annual worth, future worth, internal rate of return and payback, with a step-by-step table of the P/F factor for every period.">
 <style>
 :root{color-scheme:light dark;--band:light-dark(#0b1f4b,#070f26);--bg:light-dark(#ffffff,#0d1530);--panel:light-dark(#f3f5fa,#13204a);--ink:light-dark(#0b1f4b,#e9eefc);--soft:light-dark(#4a5a80,#a9b6d8);--line:light-dark(#d5dbea,#2a3a6c);--acc:#e0115f;--in:light-dark(#0e7a4f,#41d39a);--out:light-dark(#c0303a,#ff7a83)}
@@ -47,11 +47,11 @@ pre,.scroll{overflow-x:auto}
 footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px;padding:18px 0 28px}
 footer a{color:inherit}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+header{padding:18px 0}h1{font-size:clamp(25px,4vw,36px)}.kpi b,.kpi.lead b{font-size:clamp(18px,2.4vw,28px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.kpi.lead{background:var(--band)}.kpi.lead span{color:#c9d3f0}.studio{margin:20px auto}.studio nav{display:flex;flex-wrap:wrap;gap:8px}.studio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.studio select{width:100%;font:inherit;padding:10px;border-radius:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}.studio output{display:block;white-space:pre-wrap;margin:16px 0;font-variant-numeric:tabular-nums}</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header><div class="wrap">
-<h1>Present worth of any cash flow series</h1>
-<p>Type an interest rate and one cash flow per period. The page draws the diagram and shows every step: the P/F factor for each period, the present value it gives, and the totals.</p>
+<h1>EcoCalc Studio</h1>
+<p>Engineering economics workspace · Calculate, understand, compare and decide.</p>
 </div></header>
 <main><div class="wrap">
 <form id="f" class="panel" novalidate>
@@ -96,7 +96,7 @@ footer a{color:inherit}
 </section>
 </div>
 </div></main>
-<footer><div class="wrap">
+<div class="wrap studio"><section class="panel"><h2>Engineering calculator laboratory</h2><nav id="tools"></nav><div id="toolfields" class="studio-grid"></div><output id="toolresult" aria-live="polite"></output><div class="scroll" id="tooltable"></div></section></div><footer><div class="wrap">
 <p>The sample numbers are made up for the example. Everything is calculated in your browser: nothing you type is sent or stored. For learning use; check important figures yourself. Source on <a href="https://github.com/zubayer/ecocalc">GitHub</a>.</p>
 </div></footer>
 <script>
@@ -175,5 +175,20 @@ $("copy").addEventListener("click",()=>{
 run();
 }
 </script>
-</body>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),pf=(i,n)=>Math.exp(-n*Math.log1p(i)),pa=(i,n)=>i===0?n:-Math.expm1(-n*Math.log1p(i))/i,fmt=x=>Number.isFinite(x)?x.toLocaleString("en-US",{maximumFractionDigits:6}):"Unavailable",money=x=>Number.isFinite(x)?x.toLocaleString("en-US",{style:"currency",currency:"USD"}):"Unavailable";
+const specs={Factors:[["rate","Interest (%)",8],["n","Periods",6],["amount","Given amount",1000]],Machine:[["rate","MARR (%)",8],["n","Years",6],["cost","Initial cost",50000],["annual","Annual net savings",12000],["salvage","Salvage",6000]],Inflation:[["rate","Market rate (%)",12],["inflation","Inflation (%)",4],["n","Years",5],["amount","Future constant-dollar amount",10000]],Replacement:[["rate","MARR (%)",15],["n","Maximum life",10],["cost","Purchase cost",40000],["decline","Market value decline (%)",20],["annual","First-year operating cost",5000],["gradient","Annual cost increase",1000]],Depreciation:[["cost","Asset cost",50000],["salvage","Salvage",5000],["n","Useful life",5]],"Break-even":[["cost","Fixed cost",50000],["price","Unit selling price",50],["variable","Unit variable cost",30]]};
+let mode="Factors";function render(){ $("toolfields").innerHTML=specs[mode].map(([k,l,v])=>'<div><label for="lab-'+k+'">'+l+'</label><input type="number" step="any" id="lab-'+k+'" value="'+v+'"></div>').join("");$("toolfields").querySelectorAll("input").forEach(e=>e.oninput=run);run()}
+function run(){let out=$("toolresult"),tbl=$("tooltable");tbl.innerHTML="";try{let v=Object.fromEntries(specs[mode].map(([k])=>{let e=$("lab-"+k),x=Number(e.value);if(!e.value||!Number.isFinite(x))throw Error("Enter valid numbers.");return[k,x]})),i=v.rate/100,n=v.n;if(v.rate!==undefined&&i<=-1)throw Error("Rate must exceed −100%.");if(n!==undefined&&(!Number.isInteger(n)||n<1||n>120))throw Error("Use 1–120 whole periods.");const table=(head,rows)=>tbl.innerHTML="<table><thead><tr>"+head.map(x=>"<th>"+x+"</th>").join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr>"+r.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("")+"</tbody></table>";
+if(mode==="Factors"){let p=pf(i,n),a=pa(i,n),g=Array.from({length:n},(_,t)=>t*pf(i,t+1)).reduce((x,y)=>x+y,0);out.textContent="Factor method: equivalent amount = given amount × selected factor. Gradient begins at zero in period 1.";table(["Factor","Value","Equivalent"],Object.entries({"P/F":p,"F/P":1/p,"P/A":a,"A/P":1/a,"F/A":a/p,"A/F":p/a,"P/G":g,"A/G":g/a}).map(([k,x])=>[k,fmt(x),money(x*v.amount)]))}
+if(mode==="Machine"){let p=-v.cost+v.annual*pa(i,n)+v.salvage*pf(i,n);out.textContent="PW = −P + A(P/A,i,n) + S(P/F,i,n)\nPW = "+money(p)+"\nAW = "+money(p/pa(i,n))+"\n"+(p>0?"Positive present worth":p<0?"Negative present worth":"Economically indifferent");table(["MARR (%)","Present worth"],Array.from({length:11},(_,t)=>{let r=t*.03;return[fmt(r*100),money(-v.cost+v.annual*pa(r,n)+v.salvage*pf(r,n))]}))}
+if(mode==="Inflation"){let f=v.inflation/100;if(f<=-1)throw Error("Inflation must exceed −100%.");let r=(1+i)/(1+f)-1;out.textContent="Real MARR = (1 + market rate)/(1 + inflation) − 1 = "+fmt(r*100)+"%\nReal-dollar PW = "+money(v.amount*pf(r,n))+"\nActual-dollar PW = "+money(v.amount*Math.pow(1+f,n)*pf(i,n))}
+if(mode==="Replacement"){let d=v.decline/100;if(d<0||d>1||v.cost<0)throw Error("Use nonnegative cost and decline from 0–100%.");let rows=Array.from({length:n},(_,t)=>{let k=t+1,s=v.cost*Math.pow(1-d,k),p=v.cost-s*pf(i,k);for(let j=1;j<=k;j++)p+=(v.annual+(j-1)*v.gradient)*pf(i,j);return[k,s,p/pa(i,k)]}),best=rows.reduce((a,b)=>a[2]<=b[2]?a:b);out.textContent="EUAC = [P + PW(operating costs) − S(P/F,i,n)](A/P,i,n)\nEconomic service life = "+best[0]+" years\nMinimum EUAC = "+money(best[2])+"\nAssumes repeatable replacement cycles.";table(["Life","Market value","EUAC"],rows.map(r=>[r[0],money(r[1]),money(r[2])]))}
+if(mode==="Depreciation"){if(v.cost<0||v.salvage<0||v.salvage>v.cost)throw Error("Require 0 ≤ salvage ≤ cost.");let d=(v.cost-v.salvage)/n;out.textContent="Straight-line depreciation = (cost − salvage)/life = "+money(d);table(["Year","Depreciation","Book value"],Array.from({length:n},(_,t)=>[t+1,money(d),money(v.cost-(t+1)*d)]))}
+if(mode==="Break-even"){if(v.price<=v.variable||v.cost<0)throw Error("Require positive contribution margin and nonnegative fixed cost.");let q=v.cost/(v.price-v.variable);out.textContent="Break-even quantity = fixed cost / (price − variable cost)\nExact quantity = "+fmt(q)+"\nMinimum whole units = "+Math.ceil(q)}
+}catch(e){out.textContent=e.message}}
+Object.keys(specs).forEach(k=>{let b=document.createElement("button");b.type="button";b.textContent=k;b.onclick=()=>{mode=k;render()};$("tools").append(b)});render()
+})();
+</script></body>
 </html>
