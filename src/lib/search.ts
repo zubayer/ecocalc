@@ -12,7 +12,7 @@ export const WORKSPACES = [
   { to: "/cashflow", label: "Cash Flow Studio", short: "Cash flow", detail: "Spreadsheet-style model, diagrams, PW/AW/FW/IRR" },
   { to: "/compare", label: "Alternative Comparison", short: "Compare", detail: "Mutually exclusive, incremental IRR, capital budgeting" },
   { to: "/factors", label: "Formula & Factor Lab", short: "Factors", detail: "Formula finder, factor tables, interpolation" },
-  { to: "/tax", label: "Tax, Depreciation & Inflation", short: "Tax & inflation", detail: "Depreciation, ATCF, inflation, replacement" },
+  { to: "/tax", label: "Tax, Depreciation & Inflation", short: "Tax & inflation", detail: "Depreciation, ATCF, combined tax + inflation + loan model, replacement" },
   { to: "/risk", label: "Risk & Decision Lab", short: "Risk", detail: "Sensitivity, tornado, heatmap, Monte Carlo, decision trees" },
   { to: "/academy", label: "Academy", short: "Academy", detail: "Concepts, comparisons, dictionary" },
   { to: "/practice", label: "Practice Center", short: "Practice", detail: "Randomized problems with mistake diagnosis" },
@@ -30,6 +30,7 @@ function build() {
     ...CONCEPTS.map((c) => ({ kind: "Concept" as const, title: c.title, detail: c.simple, to: `/academy/${c.slug}` })),
     ...COMPARISONS.map((c) => ({ kind: "Comparison" as const, title: `${c.a} vs ${c.b}`, detail: c.takeaway, to: `/academy/compare/${c.slug}` })),
     ...GLOSSARY.map(([abbr, full, def]) => ({ kind: "Term" as const, title: `${abbr} — ${full}`, detail: def, to: `/academy?term=${encodeURIComponent(abbr)}` })),
+    { kind: "Workspace" as const, title: "After-tax + inflation + loan model", detail: "Combined ATCF with escalation, depreciation, deductible loan interest, real vs actual dollars", to: "/tax?tab=combined" },
     ...CASES.map((c) => ({ kind: "Case study" as const, title: c.title, detail: c.sector, to: `/cases/${c.id}` })),
   ];
   index = items.map((h) => ({ ...h, hay: (h.title + " " + h.detail).toLowerCase() }));

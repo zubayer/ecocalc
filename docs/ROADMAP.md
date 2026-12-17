@@ -9,8 +9,7 @@
 
 **Engineering economics scope**
 - After-tax analysis uses a single incremental tax rate for income and disposal gains (capital-gains rates aren't separated). When an asset is disposed of before MACRS ends, the disposal-year half-year rule isn't applied.
-- Loan financing (interest deductibility) isn't yet in the after-tax studio.
-- Inflation and taxes are handled in separate tabs; a combined after-tax, inflation-adjusted model isn't built yet.
+- The combined tax + inflation + loan model assumes equal-payment loans, one tax rate, and a single general inflation rate for salvage and the real-dollar conversion. It isn't yet connected to the Cash Flow Studio's transaction-level models.
 - Decision trees support one decision followed by chance outcomes (no sequential decisions yet).
 - Monte Carlo samples inputs independently (no correlation). Life and MARR are held fixed.
 - Capital rationing enumerates up to 20 projects exhaustively; larger sets would need integer programming.
@@ -25,7 +24,7 @@
 
 ## Roadmap
 
-1. Combined after-tax + inflation model with loan financing in the Cash Flow Studio.
+1. Connect the combined tax + inflation + loan model to Cash Flow Studio transactions (per-category escalation and taxability).
 2. Sequential (multi-stage) decision trees and value of perfect information.
 3. Correlated Monte Carlo inputs and life/MARR distributions.
 4. Wider solver coverage: unknown-payment, loan, deferred-annuity and comparison word problems, plus an optional AI interpreter behind a key the user supplies.

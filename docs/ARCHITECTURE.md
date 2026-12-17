@@ -26,6 +26,7 @@ src/
     inflation.ts     Market/real rates, actual/real dollars, escalation
     replacement.ts   Economic service life, marginal cost, defender vs challenger
     comparison.ts    LCM/repeat/coterminate, ranking, incremental ROR, capital rationing
+    combined.ts      Combined after-tax + inflation + loan-financing model (actual and real dollars)
     analysis.ts      B/C, break-even, sensitivity, decision trees, Monte Carlo, interpolation
   registry/
     types.ts         Calculator schema (fields, compute, equations, concept, studio link)

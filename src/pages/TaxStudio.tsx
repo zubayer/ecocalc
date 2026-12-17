@@ -8,6 +8,7 @@ import { money, pct, parseSeries } from "../lib/format";
 import { Card, DataTable, ErrorBox, Kpi, NumberField, PageHeader, Select, Tabs } from "../components/ui";
 import { Chart } from "../components/charts";
 import CalculatorView from "../components/CalculatorView";
+import CombinedModel from "./CombinedModel";
 
 function DepCompare() {
   const [cost, setCost] = useState(100000), [salv, setSalv] = useState(10000), [life, setLife] = useState(5);
@@ -136,14 +137,15 @@ function Inflation() {
 
 export default function TaxStudio() {
   const [params, setParams] = useSearchParams();
-  type T = "depreciation" | "aftertax" | "inflation" | "replacement" | "defender";
+  type T = "depreciation" | "aftertax" | "combined" | "inflation" | "replacement" | "defender";
   const tab = (params.get("tab") as T) || "depreciation";
   return (
     <div>
-      <PageHeader title="Tax, Depreciation & Inflation Studio" subtitle="Depreciation methods and MACRS, after-tax cash flows with disposal taxation, inflation consistency, and replacement analysis." />
-      <Tabs<T> tabs={[{ id: "depreciation", label: "Depreciation" }, { id: "aftertax", label: "After-tax analysis" }, { id: "inflation", label: "Inflation" }, { id: "replacement", label: "Economic service life" }, { id: "defender", label: "Defender vs challenger" }]} value={tab} onChange={(t) => setParams({ tab: t })} />
+      <PageHeader title="Tax, Depreciation & Inflation Studio" subtitle="Depreciation methods and MACRS, after-tax cash flows with disposal taxation, a combined after-tax + inflation + loan model, inflation consistency, and replacement analysis." />
+      <Tabs<T> tabs={[{ id: "depreciation", label: "Depreciation" }, { id: "aftertax", label: "After-tax analysis" }, { id: "combined", label: "Tax + inflation + loan" }, { id: "inflation", label: "Inflation" }, { id: "replacement", label: "Economic service life" }, { id: "defender", label: "Defender vs challenger" }]} value={tab} onChange={(t) => setParams({ tab: t })} />
       {tab === "depreciation" && <DepCompare />}
       {tab === "aftertax" && <AfterTax />}
+      {tab === "combined" && <CombinedModel />}
       {tab === "inflation" && <Inflation />}
       {tab === "replacement" && <CalculatorView calc={calculatorById("economic-life")!} />}
       {tab === "defender" && <CalculatorView calc={calculatorById("defender-challenger")!} />}
