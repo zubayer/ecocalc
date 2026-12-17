@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-pos: var(--pos);
+  --color-neg: var(--neg);
+  --color-warn: var(--warn);
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #f4f6f8; --surface: #ffffff; --surface-2: #edf1f4; --ink: #0f1e2e; --soft: #4f5d6b; --line: #d6dde3;
+  --brand: #0b2545; --brand-ink: #e8f1f2; --accent: #1f6f6a; --accent-soft: #d9ecea;
+  --pos: #12703f; --neg: #b42318; --warn: #8a5a00;
+  --chart-1: #1f6f6a; --chart-2: #2f5d9e; --chart-3: #b7791f; --chart-4: #8c4f9e; --grid: #e3e8ec;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a121c; --surface: #101b28; --surface-2: #162433; --ink: #e5ecf2; --soft: #9fb0bf; --line: #253648;
+  --brand: #133a5e; --brand-ink: #e6f0f4; --accent: #5fb3ad; --accent-soft: #173a3a;
+  --pos: #4cc38a; --neg: #ff8a80; --warn: #e3b341;
+  --chart-1: #5fb3ad; --chart-2: #7aa7e8; --chart-3: #e3b341; --chart-4: #c49ad6; --grid: #1f2e3e;
+}
+
+html, body, #root { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+* { min-width: 0; }
+.num { font-variant-numeric: tabular-nums; }
+.katex { font-size: 1.05em; }
+.katex-display { margin: 0.4em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type="number"]::-webkit-inner-spin-button { opacity: 0.4; }
+.exam { font-family: "Comic Neue", "Segoe Print", "Bradley Hand", cursive; }
+.recharts-text { fill: var(--soft); font-size: 12px; }
+.recharts-cartesian-grid line { stroke: var(--grid); }
+.recharts-default-tooltip { background: var(--surface) !important; border-color: var(--line) !important; border-radius: 8px; }
+
+@media print {
+  nav, header, .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+  main { padding: 0 !important; }
+  .print-break { break-before: page; }
+}
